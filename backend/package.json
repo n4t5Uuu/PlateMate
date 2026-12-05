@@ -10,29 +10,29 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1173.0",
-    "@aws-sdk/s3-presigned-post": "^3.1173.0",
-    "@aws-sdk/s3-request-presigner": "^3.1173.0",
-    "@clerk/backend": "^3.31.3",
+    "@aws-sdk/client-s3": "^3.1183.0",
+    "@aws-sdk/s3-presigned-post": "^3.1183.0",
+    "@aws-sdk/s3-request-presigner": "^3.1183.0",
+    "@clerk/backend": "^3.34.0",
     "@hono/node-server": "^2.1.11",
     "@hono/zod-validator": "^0.9.1",
     "@platemate/db": "workspace:*",
     "@platemate/shared": "workspace:*",
     "@react-email/components": "^1.0.12",
-    "files-sdk": "^3.2.0",
+    "files-sdk": "^3.2.1",
     "hono": "^4",
     "ics": "^3.12.1",
-    "inngest": "^4.26.2",
-    "resend": "^6.39.0",
-    "svix": "^2.10.0",
+    "inngest": "^4.27.0",
+    "resend": "^6.41.0",
+    "svix": "^2.11.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@types/node": "^26",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "tsx": "^4",
     "typescript": "^5",
-    "typescript-eslint": "^8.73.0"
+    "typescript-eslint": "^8.74.0"
   }
 }
