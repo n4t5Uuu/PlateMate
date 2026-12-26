@@ -453,3 +453,39 @@ test.describe("keyboard and pointer", () => {
     await expect(disabled).not.toHaveCSS("cursor", "pointer");
   });
 });
+
+// Clerk is blocked here, so a stand-in form with Clerk's password row exercises our own code.
+test("sign-up adds the rules and a confirm field, and blocks a mismatch", async ({
+  page,
+}) => {
+  await open(page, "/sign-up");
+  await hydrated(tab(page, "Log In"));
+  await page.evaluate(() => {
+    const form = document.createElement("form");
+    form.innerHTML =
+      '<div class="cl-formFieldRow__password"><input name="password" type="password" aria-label="Password"></div><button>Continue</button>';
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      form.dataset.submits = String(Number(form.dataset.submits ?? 0) + 1);
+    });
+    document.querySelector("section[aria-labelledby]")?.append(form);
+  });
+  const form = page.locator("form:has(.cl-formFieldRow__password)");
+  const confirm = page.getByLabel("Confirm password");
+  const rules = page.getByRole("list", { name: "Password requirements" });
+  const password = page.getByLabel("Password", { exact: true });
+  await password.fill("abcdefg");
+  await expect(rules.getByText(", not met")).toHaveCount(4); // only lowercase is met
+  await password.fill("Abcdef1!");
+  await expect(rules.getByText(", met")).toHaveCount(5);
+
+  await confirm.fill("Abcdef1?");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText("Passwords do not match.")).toBeVisible();
+  await expect(confirm).toBeFocused();
+  await expect(form).not.toHaveAttribute("data-submits");
+
+  await confirm.fill("Abcdef1!");
+  await confirm.press("Enter");
+  await expect(form).toHaveAttribute("data-submits", "1");
+});

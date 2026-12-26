@@ -112,3 +112,14 @@ export const signInAppearance = {
     },
   },
 };
+
+// Sign-up lists the password rules itself (sign-up-password.tsx), so Clerk's running hint goes;
+// its error text stays.
+export const signUpAppearance = {
+  ...clerkAppearance,
+  elements: {
+    ...clerkAppearance.elements,
+    formFieldSuccessText__password: { display: "none" },
+    formFieldInfoText__password: { display: "none" },
+  },
+};

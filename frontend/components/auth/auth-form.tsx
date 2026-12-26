@@ -2,7 +2,8 @@
 
 import { ClerkLoading, SignIn, SignUp } from "@clerk/nextjs";
 import { Suspense, useEffect, useId, useRef, type RefObject } from "react";
-import { clerkAppearance, signInAppearance } from "./clerk-appearance";
+import { signInAppearance, signUpAppearance } from "./clerk-appearance";
+import { SignUpPasswordFields } from "./sign-up-password";
 
 export type AuthMode = "sign-in" | "sign-up";
 
@@ -15,7 +16,7 @@ const forms = {
   "sign-up": {
     heading: "Create account",
     ClerkForm: SignUp,
-    appearance: clerkAppearance,
+    appearance: signUpAppearance,
   },
 } as const;
 
@@ -74,6 +75,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         </ClerkLoading>
         <ClerkForm appearance={appearance} />
       </Suspense>
+      {mode === "sign-up" && <SignUpPasswordFields root={ref} />}
     </section>
   );
 }
