@@ -30,8 +30,9 @@ export function useAuthStage() {
 
 const stageClasses =
   "auth-stage relative grid min-h-dvh items-center overflow-clip pb-8 pt-[26vw] md:py-8";
+// The card scrolls inside itself, so the page never does; the height limit is the stage's padding.
 const sheetClasses =
-  "auth-sheet relative z-10 mx-4 w-auto max-w-[520px] rounded-[22px] border border-foreground bg-background px-6 py-7 md:mx-0 md:w-[520px] md:px-11 md:py-9";
+  "auth-sheet relative z-10 mx-4 w-auto max-w-[520px] max-h-[calc(100dvh-26vw-2rem)] min-h-80 overflow-y-auto rounded-[22px] border border-foreground bg-background px-6 py-7 [scrollbar-color:var(--muted-foreground)_transparent] [scrollbar-width:thin] md:mx-0 md:max-h-[calc(100dvh-4rem)] md:w-[520px] md:px-11 md:py-9";
 const wordmarkClasses = "text-xl font-extrabold tracking-tight";
 
 export function AuthStage({ children }: { children: ReactNode }) {

@@ -492,3 +492,29 @@ test("sign-up adds the rules and a confirm field, and blocks a mismatch", async 
   await confirm.press("Enter");
   await expect(form).toHaveAttribute("data-submits", "1");
 });
+
+for (const [width, height] of [
+  [1280, 650],
+  [375, 667],
+] as const) {
+  test(`${width}x${height}: a tall card scrolls, the page does not`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await open(page, "/sign-up");
+    const size = await page.locator("main.auth-sheet").evaluate((sheet) => {
+      sheet.querySelector("section")?.append(
+        Object.assign(document.createElement("div"), {
+          style: "height: 1200px",
+        }),
+      );
+      sheet.scrollTop = sheet.scrollHeight;
+      const page = document.documentElement;
+      return {
+        sheetScrolled: sheet.scrollTop > 0,
+        pageOverflow: page.scrollHeight - page.clientHeight,
+      };
+    });
+    expect(size).toEqual({ sheetScrolled: true, pageOverflow: 0 });
+  });
+}
