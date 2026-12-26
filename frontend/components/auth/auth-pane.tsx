@@ -11,12 +11,12 @@ const leavingPaneClasses = "auth-pane auth-pane-exit";
 export function AuthPane({
   mode,
   children,
-  leaving = children,
+  leaving,
 }: {
   mode: AuthMode;
   children: ReactNode;
-  // what the sheet fades out when switching away from this pane (default: the pane itself)
-  leaving?: ReactNode;
+  // what the sheet fades out when switching away from this pane
+  leaving: ReactNode;
 }) {
   const { leavingPane, hasSwitched, registerCurrentPane, clearLeavingPane } =
     useAuthStage();

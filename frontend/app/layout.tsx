@@ -3,6 +3,14 @@ import type { Metadata } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
+// Clerk's own wording; PlateMate says "log in".
+const clerkSubtitle = "Welcome back! Please log in to continue";
+const clerkText = {
+  signIn: {
+    start: { subtitle: clerkSubtitle, subtitleCombined: clerkSubtitle },
+  },
+};
+
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
@@ -25,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${archivo.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ClerkProvider>{children}</ClerkProvider>
+        <ClerkProvider localization={clerkText}>{children}</ClerkProvider>
       </body>
     </html>
   );

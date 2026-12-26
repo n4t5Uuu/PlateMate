@@ -8,13 +8,14 @@ import {
 
 // e2e must not need the internet: abort every request that leaves localhost (Clerk's
 // clerk.accounts.dev / clerk.com / protect.clerk.com init traffic included).
+const isExternal = (url: URL) =>
+  /^https?:$/.test(url.protocol) &&
+  !["localhost", "127.0.0.1"].includes(url.hostname);
 const blockExternal = (context: BrowserContext) =>
-  context.route(
-    (url) =>
-      /^https?:$/.test(url.protocol) &&
-      !["localhost", "127.0.0.1"].includes(url.hostname),
-    (route) => route.abort(),
-  );
+  context.route(isExternal, (route) => route.abort());
+// Leaves external requests pending instead, so Clerk stays "loading" for as long as a test looks
+// (once aborted requests make Clerk give up, the loading status rightly goes away).
+const holdClerk = (page: Page) => page.route(isExternal, () => undefined);
 
 // Covers the default context of every test; a context made with `browser.newContext()` must call blockExternal itself.
 test.beforeEach(({ context }) => blockExternal(context));
@@ -22,15 +23,15 @@ test.beforeEach(({ context }) => blockExternal(context));
 const routes = [
   {
     path: "/sign-in",
-    title: "Sign in · PlateMate",
-    sheet: "Sheet A-001 · Sign in",
-    current: "Sign in",
+    title: "Log In · PlateMate",
+    sheet: "Sheet A-001 · Log In",
+    current: "Log In",
   },
   {
     path: "/sign-in/foo",
-    title: "Sign in · PlateMate",
-    sheet: "Sheet A-001 · Sign in",
-    current: "Sign in",
+    title: "Log In · PlateMate",
+    sheet: "Sheet A-001 · Log In",
+    current: "Log In",
   },
   {
     path: "/sign-up",
@@ -49,11 +50,6 @@ const routes = [
 const tab = (page: Page, name: string) =>
   page.locator("nav a:visible", { hasText: new RegExp(`^${name}$`) });
 
-const headings: Record<string, string> = {
-  "/sign-in": "Sign in",
-  "/sign-up": "Create account",
-};
-
 const hydrated = (locator: Locator) =>
   expect
     .poll(() =>
@@ -63,22 +59,22 @@ const hydrated = (locator: Locator) =>
     )
     .toBe(true);
 
-// Navigates and waits on the app itself: the h1 is shown and React has hydrated (no network-idle guess).
-// Sign-in waits on its placeholder email input; sign-up's form is Clerk's, which these offline tests
-// block, so it waits on the tab link instead (a hydrated link makes a click a client-side switch).
+// Navigates and waits on the app itself: the h1 is shown and React has hydrated (no network-idle
+// guess). Both forms are Clerk's, which these tests block, so it waits on a tab link instead (a
+// hydrated link makes a click a client-side switch).
 async function open(page: Page, path: string) {
   await page.goto(path);
-  await expect(page.locator("h1:visible")).toHaveText(headings[path]);
-  if (path === "/sign-in") {
-    const email = page.locator("input[type=email]:visible");
-    await expect(email).toBeVisible();
-    await hydrated(email);
-  } else {
-    const link = tab(page, "Sign in");
-    await expect(link).toBeVisible();
-    await hydrated(link);
-  }
+  await expect(page.locator("h1:visible")).toHaveText(
+    path.startsWith("/sign-in") ? "Log In" : "Create account",
+  );
+  const link = tab(page, "Log In");
+  await expect(link).toBeVisible();
+  await hydrated(link);
 }
+
+// The form area of one auth page, by its accessible name (the section labelled by the h1).
+const pane = (page: Page, heading: string) =>
+  page.getByRole("region", { name: heading, exact: true });
 
 async function expectSettled(page: Page, heading: string) {
   await expect(page.locator(".auth-pane-exit")).toHaveCount(0);
@@ -95,21 +91,6 @@ async function expectSettled(page: Page, heading: string) {
     return ids.filter((x, i) => ids.indexOf(x) !== i);
   });
   expect(dup).toEqual([]);
-  // sign-up's fields are Clerk's (blocked offline), so only sign-in has labels to click
-  if (heading !== "Sign in") return;
-  // label click focuses the visible pane's own input
-  for (const [label, type] of [
-    ["Email", "email"],
-    ["Password", "password"],
-  ] as const) {
-    await page.locator("label:visible", { hasText: label }).click();
-    const focused = await page.evaluate(() => {
-      const e = document.activeElement as HTMLInputElement;
-      const r = e.getBoundingClientRect();
-      return { type: e.type, visible: r.width > 0 && r.height > 0 };
-    });
-    expect(focused).toEqual({ type, visible: true });
-  }
 }
 
 const bluePose = (page: Page) =>
@@ -163,11 +144,12 @@ test.describe("server HTML without JS", () => {
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
       expect(html).toContain(`<title>${r.title}</title>`);
       expect(html).toContain(r.sheet);
-      // sign-up streams Clerk's form behind Suspense (research R9), so only sign-in has a server form
-      if (r.path.startsWith("/sign-in")) {
-        expect(html.match(/<form[\s>]/g)).toHaveLength(1);
-        expect(html).not.toContain("$RX");
-      }
+      // Clerk's form arrives on the client (research R9), so the server sends a loading status
+      expect(html).toMatch(/role="status"/);
+      // and none of the old static placeholder form
+      expect(html).not.toMatch(/<input[^>]*type="(email|password)"/);
+      expect(html).not.toContain("Continue with Google");
+      expect(html).not.toContain("Forgot your password?");
       const current =
         html.match(/<a[^>]*aria-current="page"[^>]*>([^<]*)</g) ?? [];
       expect(current).toHaveLength(1);
@@ -181,7 +163,7 @@ test.describe("switching", () => {
     page,
   }) => {
     await open(page, "/sign-in");
-    await expectSettled(page, "Sign in");
+    await expectSettled(page, "Log In");
     const signInPose = await bluePose(page);
 
     await tab(page, "Create account").click();
@@ -192,7 +174,7 @@ test.describe("switching", () => {
 
     await page.goBack();
     await expect(page).toHaveURL(/\/sign-in$/);
-    await expectSettled(page, "Sign in");
+    await expectSettled(page, "Log In");
     expect(await bluePose(page)).toBe(signInPose);
 
     await page.goForward();
@@ -201,14 +183,14 @@ test.describe("switching", () => {
     expect(await bluePose(page)).toBe(signUpPose);
 
     for (let i = 0; i < 4; i++) {
-      await tab(page, "Sign in").click();
+      await tab(page, "Log In").click();
       await page.waitForTimeout(80); // deliberate pacing: clicks land while the previous switch is still animating
       await tab(page, "Create account").click();
       await page.waitForTimeout(80);
     }
-    await tab(page, "Sign in").click();
+    await tab(page, "Log In").click();
     await expect(page).toHaveURL(/\/sign-in$/);
-    await expectSettled(page, "Sign in");
+    await expectSettled(page, "Log In");
     expect(await bluePose(page)).toBe(signInPose);
   });
 
@@ -234,7 +216,7 @@ test.describe("switching", () => {
     );
     expect(leaving).toHaveLength(1);
     expect(leaving[0].inert).toBe(true);
-    expect(leaving[0].heading).toBe("Sign in");
+    expect(leaving[0].heading).toBe("Log In");
     expect(leaving[0].animating).toBe(true);
     expect(leaving[0].opacity).toBeLessThan(1);
     expect(leaving[0].opacity).toBeGreaterThan(0);
@@ -321,7 +303,7 @@ test.describe("375px", () => {
       );
     for (const [start, other] of [
       ["/sign-in", "Create account"],
-      ["/sign-up", "Sign in"],
+      ["/sign-up", "Log In"],
     ]) {
       await open(page, start);
       expect(await overflow()).toBeLessThanOrEqual(0);
@@ -334,75 +316,70 @@ test.describe("375px", () => {
   });
 });
 
-test.describe("keyboard and placeholders", () => {
-  test("tab order and a visible focus indicator on every control", async ({
-    page,
-  }) => {
-    await open(page, "/sign-in");
-    const expected = [
-      "Sign in",
-      "Create account",
-      "Continue with Google",
-      "Continue with Microsoft",
-      "Email",
-      "Password",
-      "Sign in",
-      "Forgot your password?",
-    ];
-    const seen: string[] = [];
-    for (let i = 0; i < expected.length; i++) {
-      await page.keyboard.press("Tab");
-      const info = await page.evaluate(async () => {
-        // buttons use transition-all, so the ring fades in; read the style once it has finished
-        await Promise.all(
-          document
-            .getAnimations()
-            .map((a) => a.finished.catch(() => undefined)),
-        );
-        const e = document.activeElement as HTMLElement;
-        const cs = getComputedStyle(e);
-        // a transparent outline or ring is not a visible indicator
-        const alpha = (c: string) =>
-          Number(
-            c.match(/\/\s*([\d.]+)\s*\)/)?.[1] ??
-              c.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)/)?.[1] ??
-              1,
-          );
-        const outline =
-          cs.outlineStyle !== "none" &&
-          parseFloat(cs.outlineWidth) > 0 &&
-          alpha(cs.outlineColor) > 0;
-        const ring = [
-          ...cs.boxShadow.matchAll(
-            /(rgba?\([^)]*\))\s+-?[\d.]+px\s+-?[\d.]+px\s+[\d.]+px\s+(-?[\d.]+)px/g,
-          ),
-        ].some((m) => Number(m[2]) > 0 && alpha(m[1]) > 0);
-        const name =
-          e instanceof HTMLInputElement
-            ? e.type === "email"
-              ? "Email"
-              : "Password"
-            : (e.textContent ?? "").trim();
-        return {
-          name,
-          focusVisible: e.matches(":focus-visible"),
-          indicator: outline || ring,
-        };
-      });
-      seen.push(info.name);
-      expect
-        .soft(info.focusVisible, `${info.name} matches :focus-visible`)
-        .toBe(true);
-      expect
-        .soft(
-          info.indicator,
-          `${info.name} (tab stop ${i + 1}) has a visible focus indicator`,
-        )
-        .toBe(true);
-    }
-    expect(seen).toEqual(expected);
+test.describe("while Clerk loads", () => {
+  for (const [path, heading] of [
+    ["/sign-in", "Log In"],
+    ["/sign-in/foo", "Log In"],
+    ["/sign-up", "Create account"],
+  ]) {
+    test(`${path} shows a loading status and no placeholder controls`, async ({
+      page,
+    }) => {
+      await holdClerk(page);
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      await hydrated(tab(page, "Log In"));
+      const form = pane(page, heading);
+      await expect(form.getByRole("status")).toBeVisible();
+      await expect(form.getByRole("status")).toHaveText(/loading/i);
+      await expect(form.locator("form, input, button")).toHaveCount(0);
+    });
+  }
+
+  test("switching to Log In shows its loading status", async ({ page }) => {
+    await holdClerk(page);
+    await page.goto("/sign-up", { waitUntil: "domcontentloaded" });
+    await hydrated(tab(page, "Log In"));
+    await tab(page, "Log In").click();
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await expectSettled(page, "Log In");
+    await expect(pane(page, "Log In").getByRole("status")).toBeVisible();
   });
 
+  // sign-up's translated sheet differs by design, so everything is measured relative to the sheet
+  test("sign-in is laid out on the sheet like sign-up", async ({ page }) => {
+    await holdClerk(page);
+    const layout = async (path: string, heading: string) => {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      await hydrated(tab(page, "Log In"));
+      const form = pane(page, heading);
+      await expect(form.getByRole("status")).toBeVisible();
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      const sheet = (await page.locator("main").boundingBox())!;
+      const within = async (locator: Locator) => {
+        const box = (await locator.boundingBox())!;
+        return {
+          x: Math.round(box.x - sheet.x),
+          y: Math.round(box.y - sheet.y),
+          width: Math.round(box.width),
+          height: Math.round(box.height),
+        };
+      };
+      return {
+        sheet: {
+          width: Math.round(sheet.width),
+          height: Math.round(sheet.height),
+        },
+        heading: await within(form.locator("h1")),
+        status: await within(form.getByRole("status")),
+      };
+    };
+    expect(await layout("/sign-in", "Log In")).toEqual(
+      await layout("/sign-up", "Create account"),
+    );
+  });
+});
+
+test.describe("keyboard and pointer", () => {
   for (const path of ["/sign-in", "/sign-up"]) {
     test(`${path}: both tab links show a 3px blue ring when focused, active or not`, async ({
       page,
@@ -432,7 +409,7 @@ test.describe("keyboard and placeholders", () => {
           layers: shadowLayers(info.boxShadow),
         });
       }
-      expect(stops.map((s) => s.name)).toEqual(["Sign in", "Create account"]);
+      expect(stops.map((s) => s.name)).toEqual(["Log In", "Create account"]);
       expect(stops.filter((s) => s.current)).toHaveLength(1); // one active, one inactive
       for (const stop of stops) {
         // --ring is #2b3f8c; a 2px page-background offset layer sits under it, so a 3px ring has spread 5px
@@ -449,59 +426,30 @@ test.describe("keyboard and placeholders", () => {
     });
   }
 
-  test("placeholders do nothing and Enter does not submit", async ({
+  // provisional: no button is reachable signed out (Clerk's are blocked offline), so this probes the
+  // app-wide style with plain buttons, which is what Clerk renders.
+  test("enabled buttons show a pointer on hover, disabled ones do not", async ({
     page,
   }) => {
     await open(page, "/sign-in");
-    await page.evaluate(
-      () => ((window as unknown as { marker: number }).marker = 1),
-    );
-    const navs: string[] = [];
-    page.on("framenavigated", (f) => navs.push(f.url()));
-    // Only the app's own origin counts: Clerk's init traffic goes to other hosts and is aborted by
-    // blockExternal, so a request here means a placeholder or Enter really submitted something.
-    const appOrigin = new URL(page.url()).origin;
-    const requests: string[] = [];
-    page.on("request", (r) => {
-      if (r.method() !== "GET" && new URL(r.url()).origin === appOrigin)
-        requests.push(r.url());
+    await page.evaluate(() => {
+      for (const [id, top, disabled] of [
+        ["probe-enabled", 0, false],
+        ["probe-disabled", 40, true],
+      ] as const) {
+        const button = document.createElement("button");
+        button.id = id;
+        button.textContent = id;
+        button.disabled = disabled;
+        button.style.cssText = `position:fixed;left:0;top:${top}px;z-index:999`;
+        document.body.append(button);
+      }
     });
-
-    for (const name of [
-      "Continue with Google",
-      "Continue with Microsoft",
-      "Sign in",
-      "Forgot your password?",
-    ]) {
-      const btn = page.locator("section button", {
-        hasText: new RegExp(`^${name.replace("?", "\\?")}$`),
-      });
-      await expect(btn).toHaveAttribute("aria-disabled", "true");
-      await btn.click({ force: true }); // Playwright treats aria-disabled as not enabled
-      await btn.focus();
-      await page.keyboard.press("Enter");
-      await page.keyboard.press("Space");
-    }
-    await page.locator("input[type=email]").fill("a@b.co");
-    await page.keyboard.press("Enter");
-    await page.locator("input[type=password]").fill("secret123");
-    await page.keyboard.press("Enter");
-    // two frames: a submit or navigation started by the key presses would have begun by now
-    await page.evaluate(
-      () =>
-        new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(resolve)),
-        ),
-    );
-
-    expect(page.url()).toMatch(/\/sign-in$/);
-    expect(navs).toEqual([]);
-    expect(requests).toEqual([]);
-    expect(
-      await page.evaluate(
-        () => (window as unknown as { marker?: number }).marker,
-      ),
-    ).toBe(1);
-    await expect(page.locator("input[type=email]")).toHaveValue("a@b.co");
+    const enabled = page.locator("#probe-enabled");
+    await enabled.hover();
+    await expect(enabled).toHaveCSS("cursor", "pointer");
+    const disabled = page.locator("#probe-disabled");
+    await disabled.hover({ force: true });
+    await expect(disabled).not.toHaveCSS("cursor", "pointer");
   });
 });

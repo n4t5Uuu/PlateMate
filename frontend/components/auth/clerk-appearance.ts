@@ -1,5 +1,5 @@
 // Maps Clerk's components onto the Title Block tokens in app/globals.css (paper, ink, 12px
-// fields, 3px blue focus ring). Shared by the sign-up page and, later, sign-in (T032).
+// fields, 3px blue focus ring). Shared by the sign-in and sign-up pages.
 // Values are CSS variables, so the tokens stay the single source.
 const ink = "var(--foreground)";
 
@@ -94,5 +94,21 @@ export const clerkAppearance = {
     footerActionLink: { color: ink, textDecoration: "underline" },
     // the sheet's tabs already switch between sign in and create account
     footerAction: { display: "none" },
+  },
+};
+
+// Shows the password field Clerk keeps hidden on the first log-in step (see auth-form.tsx).
+export const signInAppearance = {
+  ...clerkAppearance,
+  elements: {
+    ...clerkAppearance.elements,
+    formFieldRow__password: {
+      position: important("static"),
+      opacity: important("1"),
+      height: important("auto"),
+      overflow: important("visible"),
+      pointerEvents: important("auto"),
+      marginTop: important("0"),
+    },
   },
 };
