@@ -2,6 +2,7 @@
 
 import { ClerkLoading, SignIn, SignUp } from "@clerk/nextjs";
 import { Suspense, useEffect, useId, useRef, type RefObject } from "react";
+import { useCapitalizedNames } from "./capitalize-names";
 import { signInAppearance, signUpAppearance } from "./clerk-appearance";
 import { SignUpPasswordFields } from "./sign-up-password";
 
@@ -64,6 +65,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const id = useId();
   const ref = useRef<HTMLElement>(null);
   useReachablePassword(ref);
+  useCapitalizedNames(ref);
   return (
     <section ref={ref} aria-labelledby={`${id}-heading`}>
       <h1 id={`${id}-heading`} className={headingClasses}>

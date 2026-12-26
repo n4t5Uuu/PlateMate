@@ -35,13 +35,13 @@ const routes = [
   },
   {
     path: "/sign-up",
-    title: "Create account · PlateMate",
+    title: "Create Account · PlateMate",
     sheet: "Sheet A-002 · Create account",
     current: "Create account",
   },
   {
     path: "/sign-up/foo",
-    title: "Create account · PlateMate",
+    title: "Create Account · PlateMate",
     sheet: "Sheet A-002 · Create account",
     current: "Create account",
   },
@@ -463,13 +463,16 @@ test("sign-up adds the rules and a confirm field, and blocks a mismatch", async 
   await page.evaluate(() => {
     const form = document.createElement("form");
     form.innerHTML =
-      '<div class="cl-formFieldRow__password"><input name="password" type="password" aria-label="Password"></div><button>Continue</button>';
+      '<input name="firstName" aria-label="First name"><div class="cl-formFieldRow__password"><input name="password" type="password" aria-label="Password"></div><button>Continue</button>';
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       form.dataset.submits = String(Number(form.dataset.submits ?? 0) + 1);
     });
     document.querySelector("section[aria-labelledby]")?.append(form);
   });
+  const name = page.getByLabel("First name");
+  await name.pressSequentially("juan dela-cruz");
+  await expect(name).toHaveValue("Juan Dela-Cruz");
   const form = page.locator("form:has(.cl-formFieldRow__password)");
   const confirm = page.getByLabel("Confirm password");
   const rules = page.getByRole("list", { name: "Password requirements" });

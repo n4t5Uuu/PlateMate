@@ -37,7 +37,9 @@ export function AccountSheet({
         </div>
         <div>
           <dt className={fieldLabelClasses}>Email</dt>
-          <dd className={fieldValueClasses}>{email ?? "Not set"}</dd>
+          <dd className={`${fieldValueClasses} normal-case`}>
+            {email ?? "Not set"}
+          </dd>
         </div>
       </dl>
       <SignOutButton />

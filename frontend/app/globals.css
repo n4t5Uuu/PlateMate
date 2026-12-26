@@ -137,6 +137,19 @@
   :is(button, [role="button"]):not(:disabled, [aria-disabled="true"]) {
     cursor: pointer;
   }
+  /* Every word starts with a capital (frontend.md). Typed values are left alone. */
+  body,
+  button,
+  ::placeholder {
+    text-transform: capitalize;
+  }
+  /* emails and usernames that Clerk prints */
+  .cl-identityPreviewText,
+  .cl-userPreviewMainIdentifier,
+  .cl-userPreviewSecondaryIdentifier,
+  .cl-profileSectionContent {
+    text-transform: none;
+  }
 }
 
 .auth-stage {

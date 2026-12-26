@@ -66,7 +66,7 @@ test.describe("sign-up page", () => {
       const res = await request.get(path, { maxRedirects: 0 });
       expect(res.status()).toBe(200);
       const html = await res.text();
-      expect(html).toContain("<title>Create account · PlateMate</title>");
+      expect(html).toContain("<title>Create Account · PlateMate</title>");
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
       const current =
         html.match(/<a[^>]*aria-current="page"[^>]*>([^<]*)</g) ?? [];

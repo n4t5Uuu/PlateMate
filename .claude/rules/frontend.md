@@ -16,6 +16,7 @@ For anyone writing code under `frontend/`. Design decisions are in `ui-ux.md`; g
 - Use the `glass` utility (`src/app/globals.css`) for translucent surfaces; do not hand-roll `backdrop-filter`.
 - **Next.js here has breaking changes.** Before writing Next code, read the relevant guide in `frontend/node_modules/next/dist/docs/`.
 - **Buttons show a pointer.** Every enabled button, including Clerk's, uses `cursor: pointer` on hover. Tailwind v4 defaults buttons to the arrow cursor. `app/globals.css` sets this once in its base layer, so do not add `cursor-pointer` per component.
+- **Capitalize every word.** All UI text shows a capital at the start of each word, sentences included. `app/globals.css` applies it to the page, buttons and placeholders (Clerk's too), so write source strings normally; write text CSS cannot reach (page `<title>`s) that way by hand. Show emails, usernames and other identifiers with `normal-case`. Person names are capitalized as they are typed (`components/auth/capitalize-names.ts`).
 - Respect reduced motion, keyboard use, focus states and contrast, and check phone width.
 - Do not touch backend, database or infra code. If a UI task needs an API or schema change, stop and report it instead of making it.
 - Run `pnpm lint`, `pnpm build` and `pnpm --filter @platemate/frontend react-doctor`, and fix what they report at the cause.
