@@ -8,6 +8,20 @@
       "when": 1795548501573,
       "tag": "0000_broken_black_cat",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798398227359,
+      "tag": "0001_thankful_tombstone",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798398230382,
+      "tag": "0002_damp_the_renegades",
+      "breakpoints": true
     }
   ]
 }

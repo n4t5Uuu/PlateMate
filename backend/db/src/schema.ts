@@ -28,7 +28,8 @@ export const users = pgTable(
     clerkUserId: text("clerk_user_id").notNull().unique(),
     // Stored lowercased and trimmed by the sync code; unique only among live rows (see the index below).
     email: text("email").notNull(),
-    name: text("name"),
+    firstName: text("first_name"),
+    lastName: text("last_name"),
     avatarUrl: text("avatar_url"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

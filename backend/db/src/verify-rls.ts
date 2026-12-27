@@ -138,7 +138,7 @@ async function runChecks(tx: Tx, checks: Check[]) {
     await changedNothing(
       tx,
       (sp) =>
-        sp`update users set name = 'changed' where clerk_user_id = 'verify_rls_b' returning 1`,
+        sp`update users set first_name = 'changed' where clerk_user_id = 'verify_rls_b' returning 1`,
     ),
   );
   // The check above can pass only because the row is invisible; the person's own row is visible, so this one cannot.
@@ -147,7 +147,7 @@ async function runChecks(tx: Tx, checks: Check[]) {
     await changedNothing(
       tx,
       (sp) =>
-        sp`update users set name = 'changed' where clerk_user_id = 'verify_rls_a' returning 1`,
+        sp`update users set first_name = 'changed' where clerk_user_id = 'verify_rls_a' returning 1`,
     ),
   );
   // Proves the missing privilege layer (42501 counts as denied), not the missing delete policy.
@@ -161,17 +161,19 @@ async function runChecks(tx: Tx, checks: Check[]) {
     "the sync actor can upsert",
     !(await wasDenied(
       tx,
-      (sp) => sp`insert into users (clerk_user_id, email, name, updated_at)
+      (
+        sp,
+      ) => sp`insert into users (clerk_user_id, email, first_name, updated_at)
         values ('verify_rls_a', 'verify-rls-a@example.invalid', 'synced', now()),
                ('verify_rls_c', 'verify-rls-c@example.invalid', 'synced', now())
-        on conflict (clerk_user_id) do update set name = excluded.name`,
+        on conflict (clerk_user_id) do update set first_name = excluded.first_name`,
     )),
   );
   const [{ synced, untouched }] = await tx<
     { synced: number; untouched: number }[]
   >`
-    select count(*) filter (where name = 'synced')::int as synced,
-           count(*) filter (where clerk_user_id = 'verify_rls_b' and name is null)::int as untouched
+    select count(*) filter (where first_name = 'synced')::int as synced,
+           count(*) filter (where clerk_user_id = 'verify_rls_b' and first_name is null)::int as untouched
     from users where clerk_user_id like 'verify_rls_%'`;
   add(
     "the upsert wrote the new and the existing row, and the earlier refused update changed nothing",

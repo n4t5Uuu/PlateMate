@@ -116,7 +116,8 @@ const tx = fakeTx as unknown as Transaction;
 const ada = {
   clerkUserId: "user_ada",
   email: "Ada@Example.COM ",
-  name: "Ada Lovelace",
+  firstName: "Ada",
+  lastName: "Lovelace",
   avatarUrl: "https://img.example/ada.png",
 };
 
@@ -143,7 +144,8 @@ describe("upsertUser", () => {
     expect(user).toMatchObject({
       clerkUserId: "user_ada",
       email: "ada@example.com",
-      name: "Ada Lovelace",
+      firstName: "Ada",
+      lastName: "Lovelace",
       avatarUrl: "https://img.example/ada.png",
       updatedAt: new Date("2026-01-01T00:00:00Z"),
       deletedAt: null,
@@ -157,7 +159,8 @@ describe("upsertUser", () => {
     const second = await upsertUser(tx, {
       clerkUserId: "user_ada",
       email: " ADA.L@example.com",
-      name: null,
+      firstName: null,
+      lastName: null,
       avatarUrl: null,
     });
 
@@ -165,7 +168,8 @@ describe("upsertUser", () => {
     expect(second.id).toBe(first.id);
     expect(second).toMatchObject({
       email: "ada.l@example.com",
-      name: null,
+      firstName: null,
+      lastName: null,
       avatarUrl: null,
       updatedAt: new Date("2026-02-01T00:00:00Z"),
     });
@@ -191,11 +195,11 @@ describe("upsertUser", () => {
     jest.setSystemTime(new Date("2026-03-01T00:00:00Z"));
     await softDeleteUser(tx, "user_ada");
     jest.setSystemTime(new Date("2026-04-01T00:00:00Z"));
-    const user = await upsertUser(tx, { ...ada, name: "Ada King" });
+    const user = await upsertUser(tx, { ...ada, lastName: "King" });
 
     expect(user.deletedAt).toEqual(new Date("2026-03-01T00:00:00Z"));
     expect(rows.get("user_ada")).toMatchObject({
-      name: "Ada King",
+      lastName: "King",
       deletedAt: new Date("2026-03-01T00:00:00Z"),
     });
     expect(await findActiveUserByClerkId(tx, "user_ada")).toBeNull();

@@ -19,7 +19,8 @@ export async function upsertUser(
 ): Promise<User> {
   const fields = {
     email: normalizeEmail(profile.email),
-    name: profile.name,
+    firstName: profile.firstName,
+    lastName: profile.lastName,
     avatarUrl: profile.avatarUrl,
     updatedAt: new Date(),
   };

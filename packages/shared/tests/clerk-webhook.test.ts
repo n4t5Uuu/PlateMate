@@ -24,7 +24,8 @@ describe("parseClerkUserEvent", () => {
       type: "user.created",
       clerkUserId: "user_123",
       email: " Ada@Example.com ",
-      name: "Ada Lovelace",
+      firstName: "Ada",
+      lastName: "Lovelace",
       avatarUrl: "https://img.clerk.com/ada.png",
     });
   });
@@ -40,32 +41,32 @@ describe("parseClerkUserEvent", () => {
     });
   });
 
-  it("gives a null name when both names are null or empty", () => {
+  it("gives null names when both are null or empty", () => {
     const parsed = parseClerkUserEvent(
       created({ ...userData, first_name: null, last_name: "" }),
     );
-    expect(parsed).toMatchObject({ name: null });
+    expect(parsed).toMatchObject({ firstName: null, lastName: null });
   });
 
-  it("gives a null name when the names are only whitespace", () => {
+  it("gives null names when they are only whitespace", () => {
     const parsed = parseClerkUserEvent(
       created({ ...userData, first_name: "  ", last_name: " " }),
     );
-    expect(parsed).toMatchObject({ name: null });
+    expect(parsed).toMatchObject({ firstName: null, lastName: null });
   });
 
   it("drops a whitespace-only name and trims the other", () => {
     const parsed = parseClerkUserEvent(
       created({ ...userData, first_name: " Ada ", last_name: "  " }),
     );
-    expect(parsed).toMatchObject({ name: "Ada" });
+    expect(parsed).toMatchObject({ firstName: "Ada", lastName: null });
   });
 
   it("uses the one name that exists", () => {
     const parsed = parseClerkUserEvent(
       created({ ...userData, last_name: null }),
     );
-    expect(parsed).toMatchObject({ name: "Ada" });
+    expect(parsed).toMatchObject({ firstName: "Ada", lastName: null });
   });
 
   it("gives a null avatar when there is no image", () => {
@@ -142,7 +143,7 @@ describe("parseClerkUserEvent", () => {
     },
   );
 
-  it("gives a null name and avatar when those fields are absent", () => {
+  it("gives null names and avatar when those fields are absent", () => {
     const bare = {
       ...userData,
       first_name: undefined,
@@ -150,7 +151,8 @@ describe("parseClerkUserEvent", () => {
       image_url: undefined,
     };
     expect(parseClerkUserEvent(created(bare))).toMatchObject({
-      name: null,
+      firstName: null,
+      lastName: null,
       avatarUrl: null,
     });
   });
@@ -163,7 +165,10 @@ describe("parseClerkUserEvent", () => {
         last_name: " King ",
       }),
     );
-    expect(parsed).toMatchObject({ name: "Ada Augusta King" });
+    expect(parsed).toMatchObject({
+      firstName: "Ada Augusta",
+      lastName: "King",
+    });
   });
 
   it("uses the address marked primary, not the first one listed", () => {
@@ -219,7 +224,8 @@ describe("parseClerkUserEvent", () => {
       type: "user.created",
       clerkUserId: "user_123",
       email: " Ada@Example.com ",
-      name: "Ada Lovelace",
+      firstName: "Ada",
+      lastName: "Lovelace",
       avatarUrl: "https://img.clerk.com/ada.png",
     });
   });
