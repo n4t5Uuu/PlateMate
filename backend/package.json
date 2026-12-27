@@ -20,7 +20,7 @@
     "@platemate/shared": "workspace:*",
     "@react-email/components": "^1.0.12",
     "files-sdk": "^3.2.0",
-    "hono": "^4",
+    "hono": "^4.13.28",
     "ics": "^3.12.1",
     "inngest": "^4.26.2",
     "resend": "^6.39.0",
