@@ -24,6 +24,7 @@ Keep each section under 20 lines. When a section is full, merge or delete the we
 - Judge a database target by the options postgres.js resolved (`sql.options.host`), never `new URL(url).hostname`: `?host=` and `#@` redirect the connection past a URL check. The shared guard is `backend/db/src/local-database.ts`.
 - This machine has a native Windows Postgres and Docker's both on port 5432: confirm which one answers (`netstat -ano | grep :5432`) before trusting a host connection to the local database.
 - Frontend env: Next only reads `frontend/`, so root `.env.local` is loaded in `frontend/next.config.ts`; backend and db scripts load it with `--env-file-if-exists`.
+- Change Clerk instance settings with `npx -y clerk@latest config patch --app <id> --instance dev --dry-run` first (`clerk apps list` gives the id); no dashboard clicking needed.
 
 ## coder
 
@@ -44,6 +45,7 @@ Keep each section under 20 lines. When a section is full, merge or delete the we
 - Before approving Clerk wiring, run one `next build` with `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` empty (CI has no Clerk env), then restore the normal build.
 - Run `pnpm --filter <pkg> lint` and `typecheck` uncached for a newly added package, because turbo cache hits hide whether it ran.
 - Check a startup validator has a default or a documented value in `.env.example`, or a fresh clone's `pnpm dev` crashes.
+- In a live Clerk sign-up probe, fill every required field (Username too) and confirm a matching submit reaches `sign_ups`, or native validation makes a blocked mismatch prove nothing.
 
 ## tester
 
@@ -53,6 +55,7 @@ Keep each section under 20 lines. When a section is full, merge or delete the we
 - Navigations to a Clerk-protected route reach the Clerk dev instance (the handshake redirect is not covered by `blockExternal`), and Playwright reports each navigation twice: collapse repeated `framenavigated` events before asserting redirect hops. The repo has no jsdom or RTL; render async server components with `renderToPipeableStream` and `onAllReady`.
 - The root Jest config has no `scripts` project, so a test for a root `scripts/*.mjs` file goes in `backend/tests/` and spawns the script by absolute path with an empty temp cwd, `PATH` and `LOCALAPPDATA`, so it can never start a real tunnel.
 - Before asserting computed focus styles on shadcn buttons (`transition-all`), wait for CSS transitions to finish; filter `document.getAnimations()` by `playState`, because finished fill-forwards animations stay in the list.
+- A page that renders a Clerk widget contains a `$RX` client-render marker in its server HTML: never assert it is absent there.
 
 ## ui-ux
 
@@ -60,3 +63,5 @@ Keep each section under 20 lines. When a section is full, merge or delete the we
 - Clerk `appearance.elements` overrides need `!important`, and an override that does nothing is usually capped by Clerk's `max-height`/`min-height`: read the computed style in Chrome against `next start`. Clerk's `cardBox` is `overflow:hidden`, so use an inset hairline and `overflow:visible` for focus rings. `auth()`/`currentUser()` need `frontend/proxy.ts` (`clerkMiddleware`) even for a page-level check.
 - Tailwind v4 `outline-none` sets `outline-style: none` unconditionally, so `focus-visible:outline-*` never shows. Use `focus-visible:ring-[3px] focus-visible:ring-ring` and check the computed style after a real Tab press.
 - Before calling an animation fix behavior-identical, sample computed opacity per frame; a transition on a class swap can silently never run. Use a keyframe animation for both the fade-in and the fade-out.
+- With `cacheComponents` on, a server component's `useId()` repeats across kept-mounted routes: generate ids that must be unique in a client component.
+- Clerk forms render a few frames after a client route switch (and remount on return): hold the container's height until `.cl-card` exists, and sample height per frame at a tall viewport and with reduced motion.

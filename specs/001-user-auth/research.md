@@ -71,6 +71,19 @@ Sources: Clerk docs read on 2026-11-21 (pages named per decision), the installed
 
 - **Decision**: The spec's defaults (5 failed attempts then a 15-minute block; 1-hour expiry for reset and emailed links; 30-day session, 7 days idle) are configured in the Clerk Dashboard where it allows.
 - **Not covered by the docs read**: which of these Clerk exposes and in what steps. Verified when configuring the dashboard. If a value cannot be matched exactly, use the closest Clerk setting and update the spec's assumption (the spec already states these numbers are adjustable defaults).
+
+### Clerk settings applied (T031, development instance, 2026-12-27, `clerk config patch`)
+
+| Setting | Spec default | Applied |
+| --- | --- | --- |
+| Emailed sign-in link | on | on (`email_link`, beside `email_code`); must open in the same browser |
+| Failed attempts before block | 5 | 5 |
+| Block duration | 15 minutes | 15 minutes |
+| Account enumeration | hidden | `strict` |
+| Sign-in and reset link expiry | 1 hour | not in the instance config; Clerk's fixed lifetime, reported as 10 minutes (web search, not verified) |
+| First and last name at sign-up | not in the spec | both required (2026-12-27) |
+| Password rule | not in the spec | at least 8 characters with uppercase, lowercase, number and symbol, plus breach check (was 15 characters only; changed 2026-12-27); copied into `components/auth/password-rules.ts` |
+
 ## R12. Row-level security with Clerk as the identity source
 
 - **Decision**: Always-on RLS on every data table (rule 1 of the project's security rules). Policies and the `platemate_app` role are declared in `backend/db/src/schema.ts` with Drizzle's `pgPolicy`, `pgRole` and `.enableRLS()` (present in the installed `drizzle-orm` 0.45.4), and applied by `pnpm db:push`. Because Clerk is not a database login, the backend passes identity per transaction through the transaction-local settings `app.clerk_user_id` and `app.actor` and runs the work as the non-owner role `platemate_app` with `set local role` (see [data-model.md](data-model.md)).

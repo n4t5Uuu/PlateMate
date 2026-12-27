@@ -2,6 +2,8 @@ import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
+import sharedRules from "../../eslint.rules.mjs";
+
 export default defineConfig([
   globalIgnores(["node_modules/**"]),
   js.configs.recommended,
@@ -14,6 +16,7 @@ export default defineConfig([
       },
     },
   },
+  ...sharedRules,
   {
     files: ["**/*.mjs"],
     ...tseslint.configs.disableTypeChecked,

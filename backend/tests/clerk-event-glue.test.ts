@@ -22,7 +22,7 @@ export function routeGlue(event: ClerkUserEvent): string {
 }
 
 describe("parseClerkUserEvent output as the webhook route uses it", () => {
-  it("gives a created event exactly type plus the four profile fields", () => {
+  it("gives a created event exactly type plus the profile fields", () => {
     const event = parseClerkUserEvent({
       type: "user.created",
       data: {
@@ -35,7 +35,14 @@ describe("parseClerkUserEvent output as the webhook route uses it", () => {
       },
     });
     expect(Object.keys(event).sort()).toEqual(
-      ["avatarUrl", "clerkUserId", "email", "name", "type"].sort(),
+      [
+        "avatarUrl",
+        "clerkUserId",
+        "email",
+        "firstName",
+        "lastName",
+        "type",
+      ].sort(),
     );
     expect(routeGlue(event)).toBe("user_1");
   });

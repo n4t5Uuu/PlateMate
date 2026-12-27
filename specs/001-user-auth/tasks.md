@@ -94,10 +94,10 @@ Each code task goes through the coder, reviewer and tester agents (see `CLAUDE.m
 
 **Independent Test**: Quickstart Scenario 2: log in by password and by emailed link; a wrong password and an unknown email show the same message; repeated failures are blocked.
 
-- [ ] T030 [P] [US2] Create `frontend/app/sign-in/[[...sign-in]]/page.tsx` rendering Clerk's `<SignIn />` inside `<Suspense>`
-- [ ] T031 [US2] (manual) In the Clerk Dashboard: turn on the emailed sign-in link; set the failed-attempt limit to 5 attempts and a 15-minute block, and the expiry of reset and sign-in links to 1 hour, where Clerk allows it. Write the values Clerk actually offers into a "Clerk settings applied" table in `specs/001-user-auth/research.md` (research R11) and, if any differ from the spec defaults, update the assumption in `specs/001-user-auth/spec.md`
-- [ ] T032 [US2] Apply the layout chosen in T027 to the sign-in page through the `impeccable` skill (same appearance options as sign-up)
-- [ ] T033 [US2] Validate quickstart Scenario 2 (steps 1 to 4) except the second-step prompts, which come with US7; fix anything that fails
+- [x] T030 [P] [US2] Create `frontend/app/sign-in/[[...sign-in]]/page.tsx` rendering Clerk's `<SignIn />` inside `<Suspense>`
+- [x] T031 [US2] (manual) In the Clerk Dashboard: turn on the emailed sign-in link; set the failed-attempt limit to 5 attempts and a 15-minute block, and the expiry of reset and sign-in links to 1 hour, where Clerk allows it. Write the values Clerk actually offers into a "Clerk settings applied" table in `specs/001-user-auth/research.md` (research R11) and, if any differ from the spec defaults, update the assumption in `specs/001-user-auth/spec.md`
+- [x] T032 [US2] Apply the layout chosen in T027 to the sign-in page through the `impeccable` skill (same appearance options as sign-up)
+- [x] T033 [US2] Validate quickstart Scenario 2 (steps 1 to 4) except the second-step prompts, which come with US7; fix anything that fails
 
 **Checkpoint**: A returning person can log in; error messages never reveal whether an account exists
 

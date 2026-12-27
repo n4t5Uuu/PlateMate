@@ -25,7 +25,7 @@ Returns the signed-in person's PlateMate record. Used by the signed-in home page
 
 | Case | Response |
 | --- | --- |
-| Valid token, record exists | `200` `{ "id": "uuid", "email": "person@example.com", "name": "Ada Lovelace" or null, "avatarUrl": "https://..." or null, "createdAt": "2026-11-21T10:00:00.000Z" }` |
+| Valid token, record exists | `200` `{ "id": "uuid", "email": "person@example.com", "firstName": "Ada" or null, "lastName": "Lovelace" or null, "avatarUrl": "https://..." or null, "createdAt": "2026-11-21T10:00:00.000Z" }` |
 | Valid token, no record yet | The record is created first (just-in-time sync, research R5), then `200` as above |
 | Valid token, record soft-deleted | `401` `{ "error": "unauthorized" }` |
 | Invalid or missing token | `401` `{ "error": "unauthorized" }` |

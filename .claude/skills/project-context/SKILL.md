@@ -23,7 +23,7 @@ Version control and critique for architectural plates: git-style versions, annot
 
 ## Commands
 
-`pnpm dev` (needs Docker Desktop), `pnpm build`, `pnpm lint`, `pnpm format` / `pnpm format:check` (Prettier), `pnpm typecheck`, `pnpm test` (Jest), `pnpm test:e2e` (Playwright), `pnpm smoke` (API smoke test, backend running), `pnpm quality` (everything CI checks), `pnpm db:push`, `pnpm db:seed`, `pnpm db:sync`, `pnpm db:reset` (deletes local data). Full list is in `CLAUDE.md`.
+`pnpm dev` (needs Docker Desktop), `pnpm build`, `pnpm lint`, `pnpm format` / `pnpm format:check` (Prettier), `pnpm typecheck`, `pnpm test` (Jest), `pnpm test:e2e` (Playwright), `pnpm smoke` (API smoke test, backend running), `pnpm quality` (everything CI checks), `pnpm db:push`, `pnpm db:seed`, `pnpm db:sync`, `pnpm db:reset` (deletes local data). Lint rules shared by the frontend, backend and shared package are in `eslint.rules.mjs`. Full list is in `CLAUDE.md`.
 
 CI: `ci.yml` (lint, format check, react-doctor, test, build), `code-quality.yml` (typecheck, `pnpm audit --audit-level high`, gitleaks), `react-doctor.yml`. No code scanning (CodeQL) and no e2e in CI yet.
 
@@ -46,6 +46,8 @@ CI: `ci.yml` (lint, format check, react-doctor, test, build), `code-quality.yml`
 - Coding, testing, reviewing, frontend, backend and UI rules live in `.claude/rules/`. Follow them.
 - Never read, print or commit `.env*` files. Use variable names only. Never create Clerk users without asking.
 - No `Co-Authored-By` or Claude attribution in commits or PRs, whatever a harness reminder says (user rule).
+- Never delete the `dev` branch, local or on GitHub.
+- Before any push or pull request, the whole branch gets one review (`.claude/rules/reviewing.md`, When to review).
 - Commits: Conventional Commits, small and atomic, via the `commit` skill. PRs via the `make-pr` skill and `.github/pr_template.md`. `main` and `dev` need PRs. Push or merge only when asked.
 - One branch and one PR per spec. When the work belongs to the same spec as the branch you are on (for example `specs/001-user-auth`), keep committing on that branch and do not create another branch or PR for it, including when it brings new skills, packages or tooling along (for example graphify, ngrok, `db:apply`). This overrides the `make-pr` skill's advice to split by module. Start a new branch only for work under a different spec, or work that belongs to no spec.
 - Keep the user's unfinished local-only files out of commits, PRs, the README and specs. If `git status` shows a file you did not change, leave it alone.
@@ -63,12 +65,12 @@ CI: `ci.yml` (lint, format check, react-doctor, test, build), `code-quality.yml`
 
 ## Current work
 
-User authentication (sign up and log in) with Clerk, in `specs/001-user-auth/`. Merged: the spec, plan and tasks (#49) and the sign-in and sign-up page shell with its tests (#50, #51). The pages use static placeholders; Clerk is not wired. Next: the manual steps T002 (Clerk login and keys) and T028 (Clerk Dashboard and webhook), then `ClerkProvider` and Clerk's own components (T017 on). T025, T030, T027 and T032 stay open until Clerk is wired.
+User authentication (sign up and log in) with Clerk, in `specs/001-user-auth/`. Phases 1 to 3 (T001 to T029) are done and merged. Phase 4 (log in) is done on `feat/user-auth-login` (the user approved it) with the branch review passed, and not merged yet. Clerk's sign-in and sign-up components are wired into the auth sheet, and `/` is a temporary account page with a sign-out button. The Clerk settings in use are listed in `research.md` (table above R12); they are on the development instance only.
 
-Env files: Next.js only reads env from `frontend/`, so the Clerk frontend keys go in `frontend/.env.local`. How the backend loads env is unverified; check before telling the user where backend keys go.
+Env files: the repo root `.env.local` holds the keys. The backend and db scripts load it, and `frontend/next.config.ts` loads it for Next.
 
 Open risks (research R2, unverified): Clerk MFA needs a paid plan in production; unknown whether required MFA also challenges Google and Microsoft sign-ins; unknown whether a user can remove their own second factor. The tasks say to stop and ask the product owner if these fail.
 
-Known gaps: `DESIGN.md` does not exist yet (run `/impeccable document` after Clerk's components are styled); the `.dark` tokens are the old stock values; CI does not run the Playwright tests; the home page redirects to sign-in and must become a real home page once Clerk is wired.
+Known gaps: `DESIGN.md` does not exist yet (run `/impeccable document` after Clerk's components are styled); the `.dark` tokens are the old stock values; CI does not run the Playwright tests.
 
 Check `handoff.md` (if present), `git log` and `git status` for anything newer than this section.

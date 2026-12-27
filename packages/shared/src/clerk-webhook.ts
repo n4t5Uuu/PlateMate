@@ -33,7 +33,8 @@ const clerkUserEventSchema = z.discriminatedUnion("type", [
 export type ClerkUserProfile = {
   clerkUserId: string;
   email: string;
-  name: string | null;
+  firstName: string | null;
+  lastName: string | null;
   avatarUrl: string | null;
 };
 
@@ -72,11 +73,8 @@ const parsedEventSchema = clerkUserEventSchema.transform(
       clerkUserId: id,
       // Not normalized here: lowercasing and trimming is normalizeEmail's job.
       email: primary.email_address,
-      name:
-        [first_name, last_name]
-          .map((part) => part?.trim())
-          .filter(Boolean)
-          .join(" ") || null,
+      firstName: first_name?.trim() || null,
+      lastName: last_name?.trim() || null,
       avatarUrl: image_url ?? null,
     };
   },

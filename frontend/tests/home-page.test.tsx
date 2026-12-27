@@ -10,7 +10,10 @@ import Home from "@/app/page";
 // T026, FR-023. The fake user fills every field a name or email could come from.
 jest.mock("@clerk/nextjs/server", () => ({ currentUser: jest.fn() }));
 // UserButton throws outside a ClerkProvider; the stub keeps the sheet renderable.
-jest.mock("@clerk/nextjs", () => ({ UserButton: () => null }));
+jest.mock("@clerk/nextjs", () => ({
+  UserButton: () => null,
+  SignOutButton: ({ children }: { children: ReactElement }) => children,
+}));
 jest.mock("next/navigation", () => ({
   redirect: jest.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT ${url}`);

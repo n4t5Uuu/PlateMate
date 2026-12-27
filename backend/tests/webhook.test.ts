@@ -5,7 +5,8 @@
 type Profile = {
   clerkUserId: string;
   email: string;
-  name: string | null;
+  firstName: string | null;
+  lastName: string | null;
   avatarUrl: string | null;
 };
 type StoredUser = Profile & { deletedAt: Date | null };
@@ -149,7 +150,8 @@ describe("POST /webhooks/clerk with a valid signature", () => {
     expect(mockUpsertUser).toHaveBeenCalledWith(tx, {
       clerkUserId: "user_ada",
       email: "Ada@Example.com",
-      name: "Ada Lovelace",
+      firstName: "Ada",
+      lastName: "Lovelace",
       avatarUrl: "https://img.example/ada.png",
     });
     expect(writesOutsideSync).toEqual([]);
@@ -206,7 +208,8 @@ describe("POST /webhooks/clerk with a valid signature", () => {
     expect(await res.json()).toEqual(ok);
     expect(store.size).toBe(1);
     expect(store.get("user_ada")).toMatchObject({
-      name: "Ada King",
+      firstName: "Ada",
+      lastName: "King",
       avatarUrl: "https://img.example/ada2.png",
     });
     expect(writesOutsideSync).toEqual([]);

@@ -1,90 +1,94 @@
 "use client";
 
-import { useId } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { SsoButtons } from "./sso-buttons";
+import { ClerkLoading, SignIn, SignUp } from "@clerk/nextjs";
+import { Suspense, useEffect, useId, useRef, type RefObject } from "react";
+import { useCapitalizedNames } from "./capitalize-names";
+import { signInAppearance, signUpAppearance } from "./clerk-appearance";
+import { SignUpPasswordFields } from "./sign-up-password";
 
 export type AuthMode = "sign-in" | "sign-up";
 
-const copy = {
+const forms = {
   "sign-in": {
-    heading: "Sign in",
-    sso: "Continue with",
-    submit: "Sign in",
-    password: "current-password",
+    heading: "Log In",
+    ClerkForm: SignIn,
+    appearance: signInAppearance,
   },
   "sign-up": {
     heading: "Create account",
-    sso: "Sign up with",
-    submit: "Create account",
-    password: "new-password",
+    ClerkForm: SignUp,
+    appearance: signUpAppearance,
   },
 } as const;
 
 const headingClasses = "mb-4 text-3xl font-medium tracking-tight";
-const dividerClasses =
-  "my-4 flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-foreground after:h-px after:flex-1 after:bg-foreground";
-const fieldClasses = "mb-3 flex flex-col gap-1.5";
-const inputClasses =
-  "h-11 rounded-lg bg-card px-3.5 focus-visible:ring-[3px] focus-visible:ring-ring";
-const submitClasses =
-  "mt-4 h-11 w-full focus-visible:ring-[3px] focus-visible:ring-ring";
-const linkClasses =
-  "h-6 p-0 text-foreground underline underline-offset-4 focus-visible:ring-[3px] focus-visible:ring-ring";
-const noteClasses = "mt-3 min-h-10 text-sm text-muted-foreground";
+// Shown on the server and while Clerk's script loads; holds the form's height so the sheet
+// does not jump when it arrives.
+const fallbackClasses = "min-h-[22rem] text-sm text-muted-foreground";
 
-// shortcut: static placeholder, does not submit. Replaced by Clerk's <SignIn /> / <SignUp />
-// once the Clerk keys and ClerkProvider (T017) exist.
-export function AuthForm({ mode }: { mode: AuthMode }) {
-  const c = copy[mode];
-  const id = useId();
+function FormFallback() {
   return (
-    <section aria-labelledby={`${id}-heading`}>
+    <p role="status" className={fallbackClasses}>
+      Loading the form…
+    </p>
+  );
+}
+
+// Clerk's first log-in step has a password field that it hides until a password manager fills it.
+// signInAppearance shows it; this puts it back in the tab order and the accessibility tree.
+// shortcut: relies on Clerk's internal hidden row, check it when upgrading Clerk.
+function useReachablePassword(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const reveal = () => {
+      const row = root.querySelector(".cl-formFieldRow__password");
+      row?.removeAttribute("aria-hidden");
+      row?.querySelector("input")?.removeAttribute("tabindex");
+    };
+    reveal();
+    const observer = new MutationObserver(reveal);
+    observer.observe(root, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ["aria-hidden", "tabindex"],
+    });
+    return () => observer.disconnect();
+  }, [ref]);
+}
+
+// Clerk's <SignIn /> and <SignUp /> read the URL (usePathname), so they must sit in <Suspense>
+// (research R9). The heading stays outside it, so the server HTML still has the page's <h1>.
+// A client component on purpose: a server useId() repeats across the routes Next keeps mounted.
+export function AuthForm({ mode }: { mode: AuthMode }) {
+  const { heading, ClerkForm, appearance } = forms[mode];
+  const id = useId();
+  const ref = useRef<HTMLElement>(null);
+  useReachablePassword(ref);
+  useCapitalizedNames(ref);
+  return (
+    <section ref={ref} aria-labelledby={`${id}-heading`}>
       <h1 id={`${id}-heading`} className={headingClasses}>
-        {c.heading}
+        {heading}
       </h1>
-      <SsoButtons verb={c.sso} />
-      <div className={dividerClasses}>or</div>
-      <form>
-        <div className={fieldClasses}>
-          <Label htmlFor={`${id}-email`}>Email</Label>
-          <Input
-            id={`${id}-email`}
-            type="email"
-            autoComplete="email"
-            placeholder="name@studio.com"
-            className={inputClasses}
-          />
-        </div>
-        <div className={fieldClasses}>
-          <Label htmlFor={`${id}-password`}>Password</Label>
-          <Input
-            id={`${id}-password`}
-            type="password"
-            autoComplete={c.password}
-            className={inputClasses}
-          />
-        </div>
-        <Button type="button" aria-disabled="true" className={submitClasses}>
-          {c.submit}
-        </Button>
-      </form>
-      <p className={noteClasses}>
-        {mode === "sign-in" ? (
-          <Button
-            type="button"
-            variant="link"
-            aria-disabled="true"
-            className={linkClasses}
-          >
-            Forgot your password?
-          </Button>
-        ) : (
-          "Two-step verification is set up after you confirm your email."
-        )}
-      </p>
+      <Suspense fallback={<FormFallback />}>
+        <ClerkLoading>
+          <FormFallback />
+        </ClerkLoading>
+        <ClerkForm appearance={appearance} />
+      </Suspense>
+      {mode === "sign-up" && <SignUpPasswordFields root={ref} />}
+    </section>
+  );
+}
+
+// What the sheet fades out while switching tabs. A second Clerk form must not mount on the other
+// route's URL, so the leaving pane gets this heading-and-height stand-in instead.
+export function AuthFormLeaving({ mode }: { mode: AuthMode }) {
+  return (
+    <section aria-hidden>
+      <h1 className={headingClasses}>{forms[mode].heading}</h1>
+      <div className={fallbackClasses} />
     </section>
   );
 }

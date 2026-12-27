@@ -23,7 +23,7 @@ const tab = (page: Page, name: string) =>
 async function open(page: Page, path: string, heading: string) {
   await page.goto(path);
   await expect(page.locator("h1:visible")).toHaveText(heading); // provisional: h1 kept in the sheet
-  const link = tab(page, "Sign in");
+  const link = tab(page, "Log In");
   await expect(link).toBeVisible();
   await expect
     .poll(() =>
@@ -66,7 +66,7 @@ test.describe("sign-up page", () => {
       const res = await request.get(path, { maxRedirects: 0 });
       expect(res.status()).toBe(200);
       const html = await res.text();
-      expect(html).toContain("<title>Create account · PlateMate</title>");
+      expect(html).toContain("<title>Create Account · PlateMate</title>");
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
       const current =
         html.match(/<a[^>]*aria-current="page"[^>]*>([^<]*)</g) ?? [];
@@ -78,7 +78,7 @@ test.describe("sign-up page", () => {
         "aria-current",
         "page",
       );
-      await expect(tab(page, "Sign in")).not.toHaveAttribute("aria-current");
+      await expect(tab(page, "Log In")).not.toHaveAttribute("aria-current");
     });
   }
 
@@ -129,14 +129,14 @@ test.describe("sign-up page", () => {
     expect(urls.every((p) => p === "/sign-up")).toBe(true);
   });
 
-  test("switching to Sign in and back keeps the animated transition working", async ({
+  test("switching to Log In and back keeps the animated transition working", async ({
     page,
   }) => {
     await open(page, "/sign-up", "Create account");
     await expectSettled(page, "Create account");
     const signUpPose = await bluePose(page);
 
-    await tab(page, "Sign in").click();
+    await tab(page, "Log In").click();
     // the leaving pane really fades and is inert, as on the sign-in to sign-up switch
     await page.waitForFunction(() => {
       const p = document.querySelector(".auth-pane-exit");
@@ -157,11 +157,11 @@ test.describe("sign-up page", () => {
     expect(leaving[0].opacity).toBeLessThan(1);
 
     await expect(page).toHaveURL(/\/sign-in$/);
-    await expectSettled(page, "Sign in");
+    await expectSettled(page, "Log In");
     const signInPose = await bluePose(page);
     expect(signInPose).not.toBe(signUpPose);
-    // the sign-in page is unchanged: its placeholder form is still there and hydrated
-    await expect(page.locator("input[type=email]:visible")).toBeVisible();
+    // the old static placeholder form is gone (Clerk's own fields never load here)
+    await expect(page.locator("input[type=email]")).toHaveCount(0);
 
     await tab(page, "Create account").click();
     await expect(page).toHaveURL(/\/sign-up$/);
@@ -173,15 +173,15 @@ test.describe("sign-up page", () => {
     page,
   }) => {
     await open(page, "/sign-up", "Create account");
-    await tab(page, "Sign in").click();
+    await tab(page, "Log In").click();
     await expect(page).toHaveURL(/\/sign-in$/);
-    await expectSettled(page, "Sign in");
+    await expectSettled(page, "Log In");
     await page.goBack();
     await expect(page).toHaveURL(/\/sign-up$/);
     await expectSettled(page, "Create account");
     await page.goForward();
     await expect(page).toHaveURL(/\/sign-in$/);
-    await expectSettled(page, "Sign in");
+    await expectSettled(page, "Log In");
   });
 });
 
@@ -212,7 +212,7 @@ test.describe("signed-out home (T026)", () => {
     });
     await page.goto("/");
     await expect(page).toHaveURL(/\/sign-in(\?.*)?$/);
-    await expect(page.locator("h1:visible")).toHaveText("Sign in");
+    await expect(page.locator("h1:visible")).toHaveText("Log In");
     // let any late client-side redirect happen, then check it stayed put
     await page.evaluate(
       () =>
@@ -230,7 +230,7 @@ test.describe("signed-out home (T026)", () => {
 
   test("the signed-out home shows no account details", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("h1:visible")).toHaveText("Sign in");
+    await expect(page.locator("h1:visible")).toHaveText("Log In");
     await expect(page.locator("body")).not.toContainText("@example.com");
   });
 });

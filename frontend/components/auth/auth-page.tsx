@@ -1,15 +1,14 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { AuthForm, type AuthMode } from "./auth-form";
+import { AuthForm, AuthFormLeaving, type AuthMode } from "./auth-form";
 import { AuthPane } from "./auth-pane";
-import { SignUpForm, SignUpLeaving } from "./sign-up-form";
 
 const tabs = [
-  { mode: "sign-in", href: "/sign-in", label: "Sign in" },
+  { mode: "sign-in", href: "/sign-in", label: "Log In" },
   { mode: "sign-up", href: "/sign-up", label: "Create account" },
 ] as const;
 const sheetLabels: Record<AuthMode, string> = {
-  "sign-in": "Sheet A-001 · Sign in · Rev A",
+  "sign-in": "Sheet A-001 · Log In · Rev A",
   "sign-up": "Sheet A-002 · Create account · Rev A",
 };
 
@@ -39,15 +38,13 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       <AuthPane
         mode={mode}
         leaving={
-          mode === "sign-up" ? (
-            <>
-              <SignUpLeaving />
-              {label}
-            </>
-          ) : undefined
+          <>
+            <AuthFormLeaving mode={mode} />
+            {label}
+          </>
         }
       >
-        {mode === "sign-up" ? <SignUpForm /> : <AuthForm mode={mode} />}
+        <AuthForm mode={mode} />
         {label}
       </AuthPane>
     </>

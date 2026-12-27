@@ -2,6 +2,10 @@
 
 For anyone reviewing a change. Reviewing reports; it never edits code, fixes anything or writes tests.
 
+## When to review
+
+Before any push or pull request, review the whole branch (`git diff origin/main...HEAD`), even if its changes were small tweaks made without the agent chain.
+
 ## What to read
 
 1. The builder's handoff, then the real change: `git status`, `git diff` (staged and unstaged) and new untracked files. Review what actually changed, not what the handoff claims.
@@ -25,6 +29,7 @@ Do not run `react-doctor install`, and never suggest suppressing a finding, disa
 - **Correctness:** logic errors, unhandled failures that can really happen, race conditions, wrong edge cases, anything that contradicts the success criteria.
 - **Security:** missing server-side permission checks (a hidden button is not a check), data scoped to the wrong workspace, unvalidated input at a trust boundary (needs Zod), SQL built from strings, secrets or tokens in code or logs, sensitive values in error messages, unsafe file handling, missing auth on a route.
 - **Standards:** the rules in `coding.md`, `frontend.md` and `backend.md`: no `any` or unchecked casts where a real type exists, shared schemas and permission helpers reused, schema changes only through `backend/db/src/schema.ts`, no hand-written SQL migrations, no `@radix-ui/*`, UI built from shadcn components, Conventional Commit-sized change, `shortcut:` comments where a known limit exists.
+- **Lint warnings:** a new warning (complexity, nesting depth) on code the change touches is a Should fix. Warnings on untouched code are not.
 - **Maintainability:** clear names, comments that explain why and not what, no duplicated logic, no dead code from this change, small components and functions.
 - **Test needs:** note behavior with branching, parsing, validation, permissions or version-tree logic. The tester must cover it.
 

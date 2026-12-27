@@ -1,5 +1,6 @@
 import { UserButton } from "@clerk/nextjs";
 import { clerkVariables } from "@/components/auth/clerk-appearance";
+import { SignOutButton } from "@/components/sign-out-button";
 
 const sheetClasses =
   "w-full max-w-[520px] rounded-[22px] border border-foreground bg-background px-6 py-7 md:px-11 md:py-9";
@@ -36,9 +37,12 @@ export function AccountSheet({
         </div>
         <div>
           <dt className={fieldLabelClasses}>Email</dt>
-          <dd className={fieldValueClasses}>{email ?? "Not set"}</dd>
+          <dd className={`${fieldValueClasses} normal-case`}>
+            {email ?? "Not set"}
+          </dd>
         </div>
       </dl>
+      <SignOutButton />
       <p className={sheetLabelClasses}>Sheet B-001 · Account · Rev A</p>
     </div>
   );

@@ -90,3 +90,6 @@ Thumbs.db
 
 # graphify output (rebuild with /graphify . --update)
 graphify-out/
+
+# path-runner agent results
+path-runner-reports/

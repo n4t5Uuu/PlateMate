@@ -78,8 +78,8 @@ export const clerkWebhook = new Hono().post("/webhooks/clerk", async (c) => {
         await softDeleteUser(tx, event.clerkUserId);
       } else {
         // Only the profile fields: `type` is routing, not data.
-        const { clerkUserId, email, name, avatarUrl } = event;
-        await upsertUser(tx, { clerkUserId, email, name, avatarUrl });
+        const { type: _type, ...profile } = event;
+        await upsertUser(tx, profile);
       }
     });
   } catch (error) {
