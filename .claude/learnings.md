@@ -63,3 +63,4 @@ Keep each section under 20 lines. When a section is full, merge or delete the we
 - Tailwind v4 `outline-none` sets `outline-style: none` unconditionally, so `focus-visible:outline-*` never shows. Use `focus-visible:ring-[3px] focus-visible:ring-ring` and check the computed style after a real Tab press.
 - Before calling an animation fix behavior-identical, sample computed opacity per frame; a transition on a class swap can silently never run. Use a keyframe animation for both the fade-in and the fade-out.
 - With `cacheComponents` on, a server component's `useId()` repeats across kept-mounted routes: generate ids that must be unique in a client component.
+- Clerk forms render a few frames after a client route switch (and remount on return): hold the container's height until `.cl-card` exists, and sample height per frame at a tall viewport and with reduced motion.
