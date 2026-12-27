@@ -345,6 +345,37 @@ test.describe("while Clerk loads", () => {
     await expect(pane(page, "Log In").getByRole("status")).toBeVisible();
   });
 
+  // Clerk draws the new form a few frames after a switch. Clerk is held here, so a tall block
+  // stands in for the old form, and an empty .cl-card for the arrival of the new one.
+  test("a switch keeps the card's height until the new form arrives, and starts at its top", async ({
+    page,
+  }) => {
+    await holdClerk(page);
+    await page.goto("/sign-in", { waitUntil: "domcontentloaded" });
+    await hydrated(tab(page, "Log In"));
+    const sheet = page.locator("main");
+    const contentHeight = () => sheet.evaluate((e) => e.scrollHeight);
+    await pane(page, "Log In").evaluate((section) => {
+      const block = document.createElement("div");
+      block.style.height = "600px";
+      section.append(block);
+      section.closest("main")!.scrollTop = 10_000;
+    });
+    const before = await contentHeight();
+    // dispatched, because click() would first scroll the tab into view
+    await tab(page, "Create account").dispatchEvent("click");
+    await expect(page).toHaveURL(/\/sign-up$/);
+    await expectSettled(page, "Create account");
+    expect(await contentHeight()).toBeGreaterThanOrEqual(before - 1);
+    expect(await sheet.evaluate((e) => e.scrollTop)).toBe(0);
+    await pane(page, "Create account").evaluate((section) => {
+      const card = document.createElement("div");
+      card.className = "cl-card";
+      section.append(card);
+    });
+    await expect.poll(contentHeight).toBeLessThan(before - 400);
+  });
+
   // sign-up's translated sheet differs by design, so everything is measured relative to the sheet
   test("sign-in is laid out on the sheet like sign-up", async ({ page }) => {
     await holdClerk(page);
