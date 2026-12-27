@@ -9,6 +9,8 @@ Write the PR the way you would explain it to a teammate over coffee. No jargon w
 
 ## Steps
 
+First: the whole branch needs a review before it is pushed or turned into a PR (`.claude/rules/reviewing.md`, When to review). If it has had none, run it, or ask the user to skip it.
+
 1. Run `git status`, `git log main..HEAD --oneline` and `git diff main...HEAD --stat`. Read the real changes.
 2. Make sure everything is committed (use the `commit` skill if not) and the branch is pushed. Never push to `main`.
 3. Check for an existing PR from this branch: `gh pr list --head <branch>`. If one is open, update it instead of making a new one.

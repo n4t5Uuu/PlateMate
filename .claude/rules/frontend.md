@@ -29,3 +29,4 @@ A dev server hides what a production build shows, and these three defects were o
 - Press Tab through every focusable control in a browser and read the computed focus style once transitions have finished: `outline-style` is not `none`, or a `box-shadow` ring is not transparent. Tailwind v4 `outline-none` removes the outline for good.
 - When the change switches between routes on the client, check after each switch (tab click, back, forward): one visible h1, no duplicate ids, and a label click focuses its input.
 - `pnpm format:check` passes.
+- For an auth screen or anything else Clerk draws, check it once in a real browser with Clerk loaded. The tests hold Clerk back, so they miss a renamed Clerk class or a layout jump. To check sign-up without creating an account, abort `**/v1/client/sign_ups*`.

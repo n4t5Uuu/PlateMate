@@ -34,6 +34,13 @@ Speckit owns the plan once per feature: `speckit-specify`, `speckit-clarify`, `s
 4. **Done** means `RESULT: PASS`. Report the result. Commit only when the user asks (use the `commit` skill).
 5. **Refresh the graph.** After `RESULT: PASS`, run `graphify update .`. It re-reads code only and makes no model call, so it costs no tokens. When specs, rules or other docs changed (after `speckit-plan` or `speckit-tasks`, or when a feature closes), tell the user `/graphify . --update` is due; it does cost tokens, so run it only when the user agrees.
 
+6. **Flag a stale graph.** If `graphify-out/needs_update` exists, tell the user in the report that `/graphify . --update` is due. It costs tokens, so never run it unasked, and do not delete the flag by hand.
+7. **Story finished.** When the last task of a user story passes, run the `path-runner` agent once on that story's paths and report its results. It needs the app running and uses its own test account; if it cannot run, say so.
+
+## Before a push or PR
+
+One review of the whole branch comes before any push or pull request, including when small changes or direct tweaks skipped the chain: the `reviewer` on `git diff origin/main...HEAD`. Blockers are fixed first. Skip it only when the user says so.
+
 ## What to do with each result
 
 - Builder (coder or ui-ux) `Status: DONE`: go to the reviewer. Never re-run a `DONE` builder on opus.
@@ -61,6 +68,8 @@ How to use pstack skills: they live at `~/.claude/plugins/cache/cursor-plugins/p
 Prose (PR text, docs, replies): `unslop` and `technical-writing` with the `make-pr` skill.
 
 Overrides: the sonnet then opus ladder wins; do not pass pstack's default `opus xhigh`. `CLAUDE.md` wins over pstack on every conflict (ask on two readings, commit and merge only when asked, no attribution). Skip Cursor-only steps (Bugbot, automations) with one line saying so. `cursor-team-kit` (`deslop`, `thermo-nuclear-code-quality-review`) is not installed; do not claim to have run them.
+
+The `~/.claude/rules/pstack-models.md` rule sets models only for the workers pstack starts itself (`arena`, `interrogate`, `swarm` and its playbooks). `coder`, `ui-ux`, `reviewer` and `tester` keep the sonnet then opus ladder.
 
 ## Keep what the agents learn
 
