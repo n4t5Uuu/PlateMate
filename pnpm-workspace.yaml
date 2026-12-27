@@ -20,3 +20,7 @@ overrides:
   "@hono/node-server@>=1.19.10 <2.1.3": ">=2.1.3"
   "glob@>=9.0.0 <=14.0.1": ">=14.0.2"
   "minimatch@>=7.0.0 <11.0.1": ">=11.0.1"
+  "cross-spawn@>=7.0.0 <7.1.1": "^7.1.1"
+  # shortcut: domutils 4 is ESM-only, so a Jest test that renders an email fails; add the DOM packages
+  # to the backend Jest config's transformIgnorePatterns when the first email test is written.
+  "domutils@<4.1.0": "^4.1.0"
