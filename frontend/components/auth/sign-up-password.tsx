@@ -6,19 +6,7 @@ import { createPortal } from "react-dom";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-
-// shortcut: copies the Clerk instance's password rules for the hint (Clerk still enforces its own);
-// change them here when the rules change in the Dashboard. The symbols are the set Clerk accepts.
-const rules = [
-  { label: "At least 8 characters", met: (p: string) => p.length >= 8 },
-  { label: "One uppercase letter", met: (p: string) => /[A-Z]/.test(p) },
-  { label: "One lowercase letter", met: (p: string) => /[a-z]/.test(p) },
-  { label: "One number", met: (p: string) => /\d/.test(p) },
-  {
-    label: "One symbol, such as ! @ # $",
-    met: (p: string) => /[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/.test(p),
-  },
-];
+import { passwordRules } from "./password-rules";
 
 const fieldsClasses = "flex flex-col gap-3 text-left";
 const rulesClasses = "flex flex-col gap-1 text-[13px] text-muted-foreground";
@@ -97,7 +85,7 @@ export function SignUpPasswordFields({
         aria-live="polite"
         className={rulesClasses}
       >
-        {rules.map((rule) => {
+        {passwordRules.map((rule) => {
           const met = rule.met(password);
           const Icon = met ? Check : Circle;
           return (

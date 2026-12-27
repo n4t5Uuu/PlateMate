@@ -494,7 +494,7 @@ test("sign-up adds the rules and a confirm field, and blocks a mismatch", async 
   await page.evaluate(() => {
     const form = document.createElement("form");
     form.innerHTML =
-      '<input name="firstName" aria-label="First name"><div class="cl-formFieldRow__password"><input name="password" type="password" aria-label="Password"></div><button>Continue</button>';
+      '<input name="firstName" aria-label="First name"><div class="cl-formFieldRow__password" aria-hidden="true"><input name="password" type="password" aria-label="Password" tabindex="-1"></div><button>Continue</button>';
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       form.dataset.submits = String(Number(form.dataset.submits ?? 0) + 1);
@@ -508,6 +508,11 @@ test("sign-up adds the rules and a confirm field, and blocks a mismatch", async 
   const confirm = page.getByLabel("Confirm password");
   const rules = page.getByRole("list", { name: "Password requirements" });
   const password = page.getByLabel("Password", { exact: true });
+  // Clerk hides its password row; we put it back in the tab order and the accessibility tree
+  await expect(form.locator(".cl-formFieldRow__password")).not.toHaveAttribute(
+    "aria-hidden",
+  );
+  await expect(password).not.toHaveAttribute("tabindex");
   await password.fill("abcdefg");
   await expect(rules.getByText(", not met")).toHaveCount(4); // only lowercase is met
   await password.fill("Abcdef1!");
