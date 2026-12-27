@@ -25,7 +25,7 @@ For anyone writing code under `frontend/`. Design decisions are in `ui-ux.md`; g
 
 A dev server hides what a production build shows, and these three defects were only found late in review and testing. For any change to a page or layout, check the built app, not `next dev`:
 
-- Run `pnpm build`, start the build, and `curl` each changed route. The heading and the main content (the form, for a sign-in page) must be in the server HTML, with no `$RX` or `BAILOUT_TO_CLIENT` client-render marker.
+- Run `pnpm build`, start the build, and `curl` each changed route. The heading and the main content must be in the server HTML, with no `$RX` or `BAILOUT_TO_CLIENT` client-render marker. A Clerk form is the exception: Clerk draws it in the browser, so for those pages only the heading and the loading status must be there.
 - Press Tab through every focusable control in a browser and read the computed focus style once transitions have finished: `outline-style` is not `none`, or a `box-shadow` ring is not transparent. Tailwind v4 `outline-none` removes the outline for good.
 - When the change switches between routes on the client, check after each switch (tab click, back, forward): one visible h1, no duplicate ids, and a label click focuses its input.
 - `pnpm format:check` passes.

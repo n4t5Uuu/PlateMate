@@ -45,6 +45,7 @@ Keep each section under 20 lines. When a section is full, merge or delete the we
 - Before approving Clerk wiring, run one `next build` with `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` empty (CI has no Clerk env), then restore the normal build.
 - Run `pnpm --filter <pkg> lint` and `typecheck` uncached for a newly added package, because turbo cache hits hide whether it ran.
 - Check a startup validator has a default or a documented value in `.env.example`, or a fresh clone's `pnpm dev` crashes.
+- In a live Clerk sign-up probe, fill every required field (Username too) and confirm a matching submit reaches `sign_ups`, or native validation makes a blocked mismatch prove nothing.
 
 ## tester
 
