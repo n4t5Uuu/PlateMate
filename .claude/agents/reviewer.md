@@ -18,6 +18,8 @@ For blast-radius, if `graphify-out/graph.json` exists, start from the graph: `gr
 
 Read `.claude/rules/reviewing.md` in full and follow it: what to read, what to run, what to check and how to rank findings. Start from the coder's `HANDOFF` block.
 
+If the brief says **branch review**, there is no `HANDOFF`: review everything in `git diff origin/main...HEAD` plus uncommitted changes to source files. On `APPROVE` nothing goes to the tester, so leave that block out.
+
 ## Report
 
 End with exactly one verdict block. The main session reads it and starts the next agent, because subagents cannot start other agents.
