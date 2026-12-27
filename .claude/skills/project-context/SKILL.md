@@ -65,7 +65,7 @@ CI: `ci.yml` (lint, format check, react-doctor, test, build), `code-quality.yml`
 
 ## Current work
 
-User authentication (sign up and log in) with Clerk, in `specs/001-user-auth/`. Phases 1 to 3 (T001 to T029) are done and merged. Phase 4 (log in) is done on `feat/user-auth-login` (the user approved it) and not merged; the branch review is still due before a push. Clerk's sign-in and sign-up components are wired into the auth sheet, and `/` is a temporary account page with a sign-out button. The Clerk settings in use are listed in `research.md` (table above R12); they are on the development instance only.
+User authentication (sign up and log in) with Clerk, in `specs/001-user-auth/`. Phases 1 to 3 (T001 to T029) are done and merged. Phase 4 (log in) is done on `feat/user-auth-login` (the user approved it) with the branch review passed, and not merged yet. Clerk's sign-in and sign-up components are wired into the auth sheet, and `/` is a temporary account page with a sign-out button. The Clerk settings in use are listed in `research.md` (table above R12); they are on the development instance only.
 
 Env files: the repo root `.env.local` holds the keys. The backend and db scripts load it, and `frontend/next.config.ts` loads it for Next.
 
