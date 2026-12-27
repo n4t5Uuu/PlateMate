@@ -82,7 +82,7 @@ Sources: Clerk docs read on 2026-11-21 (pages named per decision), the installed
 | Account enumeration | hidden | `strict` |
 | Sign-in and reset link expiry | 1 hour | not in the instance config; Clerk's fixed lifetime, reported as 10 minutes (web search, not verified) |
 | First and last name at sign-up | not in the spec | both required (2026-12-27) |
-| Password rule | not in the spec | at least 8 characters with uppercase, lowercase, number and symbol, plus breach check (was 15 characters only; changed 2026-12-27); copied into `components/auth/sign-up-password.tsx` |
+| Password rule | not in the spec | at least 8 characters with uppercase, lowercase, number and symbol, plus breach check (was 15 characters only; changed 2026-12-27); copied into `components/auth/password-rules.ts` |
 
 ## R12. Row-level security with Clerk as the identity source
 
